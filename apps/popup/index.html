@@ -4,8 +4,12 @@
         <title>FeHelper弹出页面</title>
         <meta charset="utf-8">
 		<link rel="stylesheet" href="index.css" />
-		<script type="text/javascript" src="../static/vendor/evalCore.min.js"></script>
-		<script type="text/javascript" src="../static/vendor/vue/vue.js"></script>
+		<!-- 注意：evalCore.min.js（2.7MB，内嵌完整Babel）必须先于vue执行——它会把
+		     window.Function替换为CSP兼容版本，Vue完整版编译in-DOM模板时依赖这一点；
+		     但绝不能用同步加载（会阻塞popup首帧渲染），defer既不阻塞解析、又保证
+		     在body底部的module脚本（index.js，天然defer语义）之前按序执行完成 -->
+		<script defer type="text/javascript" src="../static/vendor/evalCore.min.js"></script>
+		<script defer type="text/javascript" src="../static/vendor/vue/vue.js"></script>
     </head>
     <body>
         <div id="pageContainer" class="fe-whole-page" :class="getLayoutClasses()">

@@ -162,22 +162,18 @@ let Awesome = (() => {
 
     /**
      * 检查看本地已安装过哪些工具 - 性能优化版本
+     * 注意：绝不使用 storage.local.get(null) 全量读取——storage中还存有各工具的
+     * HTML/CSS/JS模板等大对象，全量读取会把数据量放大几个数量级，直接拖慢popup打开速度；
+     * 这里只按精确key批量读取安装/菜单状态（总数据量仅几KB）
      * @returns {Promise}
      */
     let getInstalledTools = async () => {
         try {
-            // 一次性获取所有存储数据，避免多次访问
-            const allStorageData = await new Promise((resolve, reject) => {
-                chrome.storage.local.get(null, result => {
-                    resolve(result || {});
-                });
-            });
-
-            // 获取本地开发的插件
+            // 第一步：读取本地开发工具配置（小key），合并进工具映射表
             const DEV_TOOLS_MY_TOOLS = 'DEV-TOOLS:MY-TOOLS';
             let localDevTools = {};
             try {
-                localDevTools = JSON.parse(allStorageData[DEV_TOOLS_MY_TOOLS] || '{}');
+                localDevTools = JSON.parse((await StorageMgr.get(DEV_TOOLS_MY_TOOLS)) || '{}');
                 Object.keys(localDevTools).forEach(tool => {
                     toolMap[tool] = localDevTools[tool];
                 });
@@ -185,36 +181,44 @@ let Awesome = (() => {
                 // 忽略解析错误
             }
 
+            // 第二步：构造所有工具的安装/菜单状态key列表，一次性批量读取
+            const statusKeys = [];
+            Object.keys(toolMap).forEach(toolName => {
+                statusKeys.push(TOOL_NAME_TPL.replace('#TOOL-NAME#', toolName));
+                statusKeys.push(TOOL_MENU_TPL.replace('#TOOL-NAME#', toolName));
+            });
+            const statusData = (await StorageMgr.get(statusKeys)) || {};
+
             let installedTools = {};
-            
-            // 遍历所有工具，从存储数据中检查安装状态
+
+            // 遍历所有工具，从状态数据中检查安装状态
             Object.keys(toolMap).forEach(toolName => {
                 const toolKey = TOOL_NAME_TPL.replace('#TOOL-NAME#', toolName);
                 const menuKey = TOOL_MENU_TPL.replace('#TOOL-NAME#', toolName);
-                
+
                 // 检查工具是否已安装
-                let toolInstalled = !!allStorageData[toolKey];
+                let toolInstalled = !!statusData[toolKey];
                 // 系统预置的功能，是强制 installed 状态的
                 if (toolMap[toolName] && toolMap[toolName].systemInstalled) {
                     toolInstalled = true;
                 }
-                
+
                 // 检查菜单状态
-                let menuInstalled = String(allStorageData[menuKey]) === '1';
-                
+                let menuInstalled = String(statusData[menuKey]) === '1';
+
                 // 本地工具，还需要看是否处于开启状态
                 if (toolMap[toolName].hasOwnProperty('_devTool')) {
                     toolInstalled = toolInstalled && toolMap[toolName]._enable;
                     menuInstalled = menuInstalled && toolMap[toolName]._enable;
                 }
-                
+
                 // 只收集已安装的工具
                 if (toolInstalled) {
                     installedTools[toolName] = {
                         ...toolMap[toolName],
                         installed: true,
                         menu: menuInstalled,
-                        installTime: parseInt(allStorageData[toolKey]) || 0
+                        installTime: parseInt(statusData[toolKey]) || 0
                     };
                 }
             });
@@ -228,7 +232,7 @@ let Awesome = (() => {
             sortedToolNames.forEach(toolName => {
                 sortedToolMap[toolName] = installedTools[toolName];
             });
-            
+
             return sortedToolMap;
         } catch (error) {
             console.error('getInstalledTools error:', error);

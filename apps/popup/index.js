@@ -5,6 +5,24 @@
 import Awesome from '../background/awesome.js'
 import MSG_TYPE from '../static/js/common.js';
 
+/**
+ * 按需加载 evalCore（内嵌完整Babel，体积2.7MB，不能在页面首帧同步加载）
+ * 仅在需要执行热补丁JS时才动态注入，避免阻塞popup渲染
+ * @returns {Promise<void>} 加载完成后 resolve
+ */
+function ensureEvalCoreLoaded() {
+    // 已加载过（或页面同步引用过）则直接返回
+    if (window.evalCore) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = chrome.runtime.getURL('static/vendor/evalCore.min.js');
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('evalCore.min.js 加载失败'));
+        document.head.appendChild(script);
+    });
+}
+
 function triggerScreenshot() {
     chrome.tabs.query({active: true, currentWindow: true}, tabs => {
         if (!tabs || !tabs.length || !tabs[0].id) return;
@@ -48,7 +66,7 @@ new Vue({
     created: function () {
         // 获取当前ctx的version
         this.manifest = chrome.runtime.getManifest();
-        
+
         // 立即开始加载工具列表，不阻塞页面渲染
         this.loadTools();
 
@@ -86,26 +104,31 @@ new Vue({
     methods: {
 
         loadPatchHotfix() {
-            // 页面加载时自动获取并注入options页面的补丁
+            // 页面加载时自动获取并注入popup页面的补丁
             chrome.runtime.sendMessage({
                 type: 'fh-dynamic-any-thing',
                 thing: 'fh-get-tool-patch',
                 toolName: 'popup'
-            }, patch => {
-                if (patch) {
-                    if (patch.css) {
-                        const style = document.createElement('style');
-                        style.textContent = patch.css;
-                        document.head.appendChild(style);
-                    }
-                    if (patch.js) {
-                        try {
-                            if (window.evalCore && window.evalCore.getEvalInstance) {
-                                window.evalCore.getEvalInstance(window)(patch.js);
-                            }
-                        } catch (e) {
-                            console.error('popup补丁JS执行失败', e);
+            }, async patch => {
+                if (!patch) return;
+
+                // CSS补丁直接注入，无需evalCore
+                if (patch.css) {
+                    const style = document.createElement('style');
+                    style.textContent = patch.css;
+                    document.head.appendChild(style);
+                }
+
+                // JS补丁需要evalCore执行（MV3不允许直接eval）；
+                // 仅在确实存在JS补丁时才按需加载，平时popup完全不加载这个2.7MB的大文件
+                if (patch.js) {
+                    try {
+                        await ensureEvalCoreLoaded();
+                        if (window.evalCore && window.evalCore.getEvalInstance) {
+                            window.evalCore.getEvalInstance(window)(patch.js);
                         }
+                    } catch (e) {
+                        console.error('popup补丁JS执行失败', e);
                     }
                 }
             });

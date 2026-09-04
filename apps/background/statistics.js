@@ -21,6 +21,9 @@ const USER_ID_KEY = 'FH_USER_ID';
 const LAST_ACTIVE_DATE_KEY = 'FH_LAST_ACTIVE_DATE';
 // 用户日常使用数据存储键名
 const USER_USAGE_DATA_KEY = 'FH_USER_USAGE_DATA';
+// dailyUsage 滚动保留天数：超过该天数的历史记录在每次加载数据时被清理，
+// 防止该JSON随使用时间无限膨胀（线上曾累积到单值250KB、LevelDB WAL膨胀到17MB，直接拖慢popup）
+const USAGE_RETAIN_DAYS = 30;
 
 // 记录background启动时间
 const FH_TIME_OPENED = Date.now();
@@ -70,7 +73,9 @@ let Statistics = (function() {
     };
     
     /**
-     * 加载本地存储的使用数据
+     * 加载本地存储的使用数据，并顺带执行过期清理（自愈存量膨胀数据）
+     * 注意：清理必须在这里做，而不是依赖 setInterval——MV3的Service Worker
+     * 空闲约30秒就会被杀，任何长周期定时器都不可靠
      * @returns {Promise<void>}
      */
     const loadUsageData = async () => {
@@ -78,10 +83,48 @@ let Statistics = (function() {
             const data = await Awesome.StorageMgr.get(USER_USAGE_DATA_KEY);
             if (data) {
                 usageData = JSON.parse(data);
+                // 兼容历史数据：确保核心结构存在
+                if (!usageData.dailyUsage) usageData.dailyUsage = {};
+                if (!usageData.tools) usageData.tools = {};
             }
+            await pruneExpiredData();
         } catch (error) {
             console.error('加载使用数据失败:', error);
         }
+    };
+
+    /**
+     * 清理超过保留期的每日使用记录，控制storage单值体积
+     * 被清理日期的关键信息会固化为标量字段（首次活跃日期、累计活跃天数），
+     * 保证Dashboard的历史统计指标在数据滚动后依然准确
+     * @returns {Promise<boolean>} 是否发生了实际清理
+     */
+    const pruneExpiredData = async () => {
+        const allDates = Object.keys(usageData.dailyUsage).sort();
+        if (!allDates.length) return false;
+
+        const cutoff = new Date(Date.now() - USAGE_RETAIN_DAYS * 24 * 60 * 60 * 1000)
+            .toISOString().split('T')[0];
+
+        // 固化历史信息：只记录一次，取历史所有日期（含即将被删除的）中的最小值
+        if (!usageData.firstActiveDate) {
+            usageData.firstActiveDate = allDates[0];
+        }
+        if (typeof usageData.removedDaysCount !== 'number') {
+            usageData.removedDaysCount = 0;
+        }
+
+        // 删除超出保留期的日期
+        const expiredDates = allDates.filter(date => date < cutoff);
+        if (!expiredDates.length) return false;
+
+        expiredDates.forEach(date => {
+            delete usageData.dailyUsage[date];
+        });
+        usageData.removedDaysCount += expiredDates.length;
+
+        await saveUsageData();
+        return true;
     };
     
     /**
@@ -255,46 +298,15 @@ let Statistics = (function() {
     };
     
     /**
-     * 定期发送使用摘要数据
-     */
-    const scheduleSyncStats = () => {
-        // 每周发送一次摘要数据
-        const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
-        setInterval(async () => {
-            // 发送工具使用排名
-            const toolRanking = Object.entries(usageData.tools)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 5)
-                .map(([name, count]) => ({name, count}));
-            
-            sendToServer('usage_summary', {
-                top_tools: JSON.stringify(toolRanking)
-            });
-            
-            // 清理过旧的日期数据（保留30天数据）
-            const now = new Date();
-            const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-            const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0];
-            
-            Object.keys(usageData.dailyUsage).forEach(date => {
-                if (date < thirtyDaysAgoStr) {
-                    delete usageData.dailyUsage[date];
-                }
-            });
-            
-            // 保存清理后的数据
-            await saveUsageData();
-        }, ONE_WEEK);
-    };
-    
-    /**
      * 初始化统计模块
+     * 说明：旧版本曾用 setInterval 每周清理过期数据并上报周报，但 MV3 的
+     * Service Worker 空闲即被杀，该定时器从未生效，导致数据无限膨胀；
+     * 现清理逻辑已内聚到 loadUsageData 的滚动窗口中，每次加载即自愈
      */
     const init = async () => {
         await getUserId();
         await loadUsageData();
         await recordDailyActiveUser();
-        scheduleSyncStats();
     };
     
     /**
@@ -348,15 +360,16 @@ let Statistics = (function() {
             .slice(0, 10)
             .map(([name, count]) => ({ name, count }));
         const totalCount = Object.values(usageData.tools).reduce((a, b) => a + b, 0);
-        const activeDays = Object.keys(usageData.dailyUsage).length;
         const allDates = Object.keys(usageData.dailyUsage).sort();
+        // 活跃天数与首次活跃日期：优先使用滚动清理时固化的历史标量，保证窗口外数据不丢失统计
+        const activeDays = (usageData.removedDaysCount || 0) + allDates.length;
         // 最近10天每日使用情况
         const dailyTrend = allDates.slice(-10).map(date => ({
             date,
             count: Object.values(usageData.dailyUsage[date].tools || {}).reduce((a, b) => a + b, 0)
         }));
         // 首次和最近活跃日期
-        const firstDate = allDates[0] || '';
+        const firstDate = usageData.firstActiveDate || allDates[0] || '';
         const lastDate = allDates[allDates.length - 1] || '';
         // 连续活跃天数
         let maxStreak = 0, curStreak = 0, prev = '';

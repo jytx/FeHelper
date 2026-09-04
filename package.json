@@ -4,9 +4,8 @@
   "description": "FeHelper-前端助手",
   "main": "index.js",
   "dependencies": {
-    "crypto": "^1.0.1",
     "geoip-lite": "^1.4.10",
-    "imagemin-mozjpeg": "^10.0.0",
+    "imagemin-mozjpeg": "^9.0.0",
     "ua-parser-js": "^2.0.3"
   },
   "devDependencies": {
@@ -34,7 +33,6 @@
   "scripts": {
     "watch": "gulp watch",
     "build": "gulp",
-    "preinstall": "npx npm-force-resolutions",
     "dev": "nodemon server/index.js"
   },
   "repository": {

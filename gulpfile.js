@@ -448,4 +448,26 @@ gulp.task('firefox',
     )
 );
 
+// ------------------------------------------------------------
+// watch 任务 - 监听文件变化并自动重新编译
+// ------------------------------------------------------------
+gulp.task('watch', function() {
+    // 监听 apps 目录下的所有文件变化
+    gulp.watch('apps/**/*', function(cb) {
+        // 重新编译 Chrome 版本
+        gulp.series(
+            cleanChrome,
+            copyChrome,
+            gulp.parallel(cssChrome, jsChrome, htmlChrome, jsonChrome),
+            chromePreprocess,
+            setSilentDetect,
+            detectChrome,
+            unsetSilentDetect
+        )(cb);
+    });
+
+    console.log('👀 监听中... 修改 apps/ 下的文件会自动重新编译');
+    console.log('📦 编译输出目录: output-chrome/');
+});
+
 
