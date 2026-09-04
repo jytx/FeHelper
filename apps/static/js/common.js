@@ -9,7 +9,7 @@ export let MSG_TYPE = {
     // 正式版chrome extension id
     STABLE_EXTENSION_ID: 'pkgccpejnmalmdinmhkkfafefagiiiad',
     // github 上的下载地址
-    DOWNLOAD_FROM_GITHUB: 'https://github.com/zxlie/FeHelper/tree/master/apps/static/screenshot/crx',
+    DOWNLOAD_FROM_GITHUB: 'https://github.com/jytx/FeHelper/tree/master/apps/static/screenshot/crx',
 
     // MENU SAVED
     MENU_SAVED: 'menu_saved',

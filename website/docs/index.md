@@ -191,7 +191,7 @@ FeHelper提供了完整的插件市场和配置管理功能，让用户可以根
 
 ### 本地安装
 - 官网下载：[FeHelper官网](https://www.baidufe.com/fehelper)
-- GitHub下载：[GitHub Release页面](https://github.com/zxlie/FeHelper/releases)
+- GitHub下载：[GitHub Release页面](https://github.com/jytx/FeHelper/releases)
 
 ## 使用指南
 
@@ -372,7 +372,7 @@ FeHelper支持开发者进行本地开发，可以将自己的插件功能集成
 
 ### 官方渠道
 - **官网**：[https://www.baidufe.com/fehelper](https://www.baidufe.com/fehelper)
-- **GitHub**：[https://github.com/zxlie/FeHelper](https://github.com/zxlie/FeHelper)
+- **GitHub**：[https://github.com/jytx/FeHelper](https://github.com/jytx/FeHelper)
 - **反馈页面**：[在线反馈](https://www.baidufe.com/fehelper/feedback.html)
 
 ### 联系方式

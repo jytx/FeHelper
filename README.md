@@ -9,12 +9,12 @@
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/pkgccpejnmalmdinmhkkfafefagiiiad?label=chrome%20web%20store&logo=googlechrome&color=3b82f6&style=for-the-badge)](https://chrome.google.com/webstore/detail/pkgccpejnmalmdinmhkkfafefagiiiad)
 [![Chrome Web Store Rating](https://img.shields.io/chrome-web-store/rating/pkgccpejnmalmdinmhkkfafefagiiiad?label=rating&logo=googlechrome&color=3b82f6&style=for-the-badge)](https://chrome.google.com/webstore/detail/pkgccpejnmalmdinmhkkfafefagiiiad)
 [![Chrome Web Store Users](https://img.shields.io/chrome-web-store/users/pkgccpejnmalmdinmhkkfafefagiiiad?label=users&logo=googlechrome&color=3b82f6&style=for-the-badge)](https://chrome.google.com/webstore/detail/pkgccpejnmalmdinmhkkfafefagiiiad)
-[![GitHub Stars](https://img.shields.io/github/stars/zxlie/FeHelper?style=for-the-badge&color=8b5cf6&logo=github)](https://github.com/zxlie/FeHelper)
-[![GitHub Forks](https://img.shields.io/github/forks/zxlie/FeHelper?style=for-the-badge&color=8b5cf6&logo=github)](https://github.com/zxlie/FeHelper)
-[![开发历史](https://img.shields.io/badge/since-2011-f59e0b?style=for-the-badge&logo=calendar&logoColor=white)](https://github.com/zxlie/FeHelper)
-![star](https://gitcode.com/zxlie/FeHelper/star/badge.svg)
+[![GitHub Stars](https://img.shields.io/github/stars/jytx/FeHelper?style=for-the-badge&color=8b5cf6&logo=github)](https://github.com/jytx/FeHelper)
+[![GitHub Forks](https://img.shields.io/github/forks/jytx/FeHelper?style=for-the-badge&color=8b5cf6&logo=github)](https://github.com/jytx/FeHelper)
+[![开发历史](https://img.shields.io/badge/since-2011-f59e0b?style=for-the-badge&logo=calendar&logoColor=white)](https://github.com/jytx/FeHelper)
+![star](https://gitcode.com/jytx/FeHelper/star/badge.svg)
 
-[🌐 官网地址](https://fehelper.com) • [📖 在线文档](https://fehelper.com/docs.html) • [💬 问题反馈](https://github.com/zxlie/FeHelper/issues) • [💰 FH$ 代币](https://www.gitfish.dev/repo/zxlie/FeHelper)
+[🌐 官网地址](https://fehelper.com) • [📖 在线文档](https://fehelper.com/docs.html) • [💬 问题反馈](https://github.com/jytx/FeHelper/issues) • [💰 FH$ 代币](https://www.gitfish.dev/repo/jytx/FeHelper)
 
 </div>
 
@@ -136,7 +136,7 @@ FeHelper 是一个集成了 **30+ 种实用工具** 的浏览器扩展，支持 
 |------|----------|----------|----------|------|
 | **Chrome-Stats 镜像** | 国内用户首选 | [Chrome-Stats](https://chrome-stats.com/d/pkgccpejnmalmdinmhkkfafefagiiiad) | 1. 点击 "Download CRX file"<br>2. 打开 `chrome://extensions`<br>3. 开启"开发者模式"<br>4. 拖拽 .crx 文件到页面 | ✅ 国内直接访问<br>✅ 一键安装<br>✅ 官方版本 |
 | **ZIP 文件安装** | 需要源码版本 | [Chrome-Stats ZIP](https://chrome-stats.com/d/pkgccpejnmalmdinmhkkfafefagiiiad) | 1. 点击 "Download ZIP file"<br>2. 解压到本地文件夹<br>3. 开启"开发者模式"<br>4. 选择"加载已解压的扩展程序" | ✅ 可查看源码<br>✅ 支持自定义<br>✅ 学习开发 |
-| **GitHub 源码** | 开发者使用 | [GitHub 仓库](https://github.com/zxlie/FeHelper) | 1. `git clone` 克隆仓库<br>2. 打开 `chrome://extensions`<br>3. 开启"开发者模式"<br>4. 选择 apps 目录 | ✅ 最新代码<br>✅ 参与开发<br>✅ 社区贡献 |
+| **GitHub 源码** | 开发者使用 | [GitHub 仓库](https://github.com/jytx/FeHelper) | 1. `git clone` 克隆仓库<br>2. 打开 `chrome://extensions`<br>3. 开启"开发者模式"<br>4. 选择 apps 目录 | ✅ 最新代码<br>✅ 参与开发<br>✅ 社区贡献 |
 
 #### 📋 详细安装步骤
 
@@ -173,7 +173,7 @@ FeHelper 是一个集成了 **30+ 种实用工具** 的浏览器扩展，支持 
 
 ```bash
 # 克隆仓库
-git clone https://github.com/zxlie/FeHelper.git
+git clone https://github.com/jytx/FeHelper.git
 
 # 进入项目目录
 cd FeHelper
@@ -195,7 +195,7 @@ cd FeHelper
 - Chrome 可能会提示"无法从此网站添加应用"，这是正常现象，选择继续即可
 - 安装后建议关闭"开发者模式"以避免警告提示
 - 扩展功能与商店版本完全一致，支持自动更新检查
-- 如遇安装问题，可在 [GitHub Issues](https://github.com/zxlie/FeHelper/issues) 区域反馈
+- 如遇安装问题，可在 [GitHub Issues](https://github.com/jytx/FeHelper/issues) 区域反馈
 
 
 ## 📊 项目统计
@@ -221,9 +221,9 @@ cd FeHelper
 
 ## 💰 FH$ 代币
 
-FeHelper 在 [GitFish](https://www.gitfish.dev/repo/zxlie/FeHelper) 上发布了 FH$ 代币，对虚拟货币感兴趣的用户可以关注：
+FeHelper 在 [GitFish](https://www.gitfish.dev/repo/jytx/FeHelper) 上发布了 FH$ 代币，对虚拟货币感兴趣的用户可以关注：
 
-[![GitFish FH$](https://img.shields.io/badge/GitFish-FH%24-00d4aa?style=for-the-badge&logo=bitcoin&logoColor=white)](https://www.gitfish.dev/repo/zxlie/FeHelper)
+[![GitFish FH$](https://img.shields.io/badge/GitFish-FH%24-00d4aa?style=for-the-badge&logo=bitcoin&logoColor=white)](https://www.gitfish.dev/repo/jytx/FeHelper)
 
 ## 🤝 贡献指南
 
@@ -247,8 +247,8 @@ FeHelper 在 [GitFish](https://www.gitfish.dev/repo/zxlie/FeHelper) 上发布了
 - **🌐 官网**：[fehelper.com](https://fehelper.com)
 - **📧 邮箱**：xianliezhao@foxmail.com
 - **💬 微信**：398824681
-- **🐛 问题反馈**：[GitHub Issues](https://github.com/zxlie/FeHelper/issues)
-- **💰 FH$ 代币**：[GitFish](https://www.gitfish.dev/repo/zxlie/FeHelper)
+- **🐛 问题反馈**：[GitHub Issues](https://github.com/jytx/FeHelper/issues)
+- **💰 FH$ 代币**：[GitFish](https://www.gitfish.dev/repo/jytx/FeHelper)
 
 ## 📄 许可证
 
@@ -260,6 +260,6 @@ FeHelper 在 [GitFish](https://www.gitfish.dev/repo/zxlie/FeHelper) 上发布了
 
 **⭐ 如果 FeHelper 对您有帮助，请给我们一个 Star！**
 
-[![Star History Chart](https://api.star-history.com/svg?repos=zxlie/FeHelper&type=Date)](https://star-history.com/#zxlie/FeHelper&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=jytx/FeHelper&type=Date)](https://star-history.com/#jytx/FeHelper&Date)
 
 </div>

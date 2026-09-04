@@ -103,7 +103,7 @@ new Vue({
                 tag: '广告',
                 tagClass: 'ad-tag',
                 isAd: true,
-                url: 'https://github.com/zxlie/FeHelper'
+                url: 'https://github.com/jytx/FeHelper'
             }
         ],
     },

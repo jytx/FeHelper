@@ -37,7 +37,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zxlie/FeHelper.git"
+    "url": "git+https://github.com/jytx/FeHelper.git"
   },
   "keywords": [
     "fehelper"
@@ -45,7 +45,7 @@
   "author": "zhaoxianlie",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/zxlie/FeHelper/issues"
+    "url": "https://github.com/jytx/FeHelper/issues"
   },
-  "homepage": "https://github.com/zxlie/FeHelper"
+  "homepage": "https://github.com/jytx/FeHelper"
 }
